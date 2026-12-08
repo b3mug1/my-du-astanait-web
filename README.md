@@ -46,3 +46,4 @@ through `postMessage` to the mobile shell — none of that exists in a desktop b
 | `manifest.json` | —         | MV3 manifest, content script registration            |
 | `bridge.js`  | isolated     | Injects `main.js` into the page world at document_start |
 | `main.js`    | page (main)  | Fake `ReactNativeWebView` + XHR/fetch body rewrite + bridge handlers |
+| `ui.js`      | isolated     | Desktop sidebar, weekly schedule table, and `learn.astanait` cleanup |

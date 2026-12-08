@@ -20,8 +20,10 @@
     if (body.indexOf("device_info") === -1) return body;
     try {
       var j = JSON.parse(body);
-      if (j && j.device_info && typeof j.device_info.platform !== "undefined") {
-        if (j.device_info.platform === "web") j.device_info.platform = "android";
+      if (j && j.device_info && typeof j.device_info === "object") {
+        if (j.device_info.platform === "web" || j.device_info.platform == null) {
+          j.device_info.platform = "android";
+        }
         if (!j.device_info.device_id) j.device_info.device_id = did;
         return JSON.stringify(j);
       }
@@ -40,8 +42,22 @@
   var oFetch = window.fetch;
   window.fetch = function () {
     var args = Array.prototype.slice.call(arguments);
-    if (args.length >= 2 && typeof args[1].body === "string") {
+    if (args.length >= 2 && args[1] && typeof args[1].body === "string") {
       try { args[1] = Object.assign({}, args[1], { body: fixBody(args[1].body) }); } catch (e) {}
+      return oFetch.apply(window, args);
+    }
+    if (args[0] instanceof Request && args[0].body &&
+        args[0].method !== "GET" && args[0].method !== "HEAD") {
+      var req = args[0];
+      return req.clone().text().then(function (txt) {
+        var fixed = fixBody(txt);
+        if (fixed !== txt) {
+          return oFetch.call(window, new Request(req, { body: fixed }), args[1]);
+        }
+        return oFetch.call(window, req, args[1]);
+      }).catch(function () {
+        return oFetch.apply(window, args);
+      });
     }
     return oFetch.apply(window, args);
   };
@@ -58,15 +74,17 @@
 
   function respond(id, result) {
     // The app's handler: AR(o.data) — data must be a JSON STRING {id, result}
-    window.dispatchEvent(new MessageEvent("message", {
-      data: JSON.stringify({ id: id, result: result }),
-    }));
+    // Dispatch asynchronously so listener registration right after postMessage has time
+    var payload = JSON.stringify({ id: id, result: result });
+    setTimeout(function () {
+      window.dispatchEvent(new MessageEvent("message", { data: payload }));
+    }, 0);
   }
 
   function navTo(path) {
     if (!path) { location.assign("/mobile/menu"); return; }
     if (path[0] === "/") { location.assign(path); }       // relative to origin
-    else if (/^https?:/i.test(path)) { window.open(path, "_blank"); }
+    else if (/^https?:/i.test(path)) { window.open(path, "_blank", "noopener,noreferrer"); }
     else { location.assign("/" + String(path).replace(/^\/+/, "")); }
   }
 
@@ -90,13 +108,17 @@
       case "openExternalSystem": {
         var u = payload && (payload.url || payload.link || payload);
         if (typeof u === "string" && u) {
-          if (/^https?:/i.test(u)) window.open(u, "_blank");
+          if (/^https?:/i.test(u)) window.open(u, "_blank", "noopener,noreferrer");
           else navTo(u);
         }
         break;
       }
       case "logout":
-        try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+        try {
+          localStorage.clear();
+          sessionStorage.clear();
+          if (did) localStorage.setItem(DID_KEY, did);
+        } catch (e) {}
         location.assign("/login");
         break;
       case "getAppVersion":
@@ -123,13 +145,10 @@
   var rnwv = {
     postMessage: function (raw) {
       try {
-        var m = JSON.parse(raw);
-        if (m && typeof m.id === "string" && m.method) {
+        var m = typeof raw === "string" ? JSON.parse(raw) : raw;
+        if (m && (typeof m.id === "string" || typeof m.id === "number") && m.method) {
           var result = handle(m.method, m.payload);
-          // asynchronously (so that the app's listener registration (listen) has time)
-          window.dispatchEvent(new MessageEvent("message", {
-            data: JSON.stringify({ id: m.id, result: result }),
-          }));
+          respond(m.id, result);
         }
       } catch (e) {
         console.error("[MyDU-unlock] bridge parse error:", e);
