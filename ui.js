@@ -180,15 +180,33 @@
   }
 
   /* ---------------- Sidebar + Weekly Table Styles ---------------- */
+  const ICONS = {
+    brand: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+    collapse: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>`,
+    expand: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>`,
+    search: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
+    dorm: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+    calendar: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+    schedule: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+    docs: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>`,
+    apps: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`,
+    iup: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+    advisor: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    survey: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+    ext: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>`,
+    logout: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>`,
+    download: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>`,
+  };
+
   const SIDEBAR_ITEMS = [
-    { label: "Dormitory",             path: "/dormitory" },
-    { label: "Academic calendar",     path: "/academic-calendar" },
-    { label: "Class schedule",        path: "/schedule" },
-    { label: "Documents for review",  path: "/confirm-documents" },
-    { label: "Applications",          path: "/student-applications" },
-    { label: "Individual Study Plan", path: "/iup" },
-    { label: "Peer Advisor",          path: null, note: "app only" },
-    { label: "AI-Survey",             path: null, note: "app only" },
+    { label: "Dormitory",             path: "/dormitory",             icon: ICONS.dorm },
+    { label: "Academic calendar",     path: "/academic-calendar",     icon: ICONS.calendar },
+    { label: "Class schedule",        path: "/schedule",              icon: ICONS.schedule },
+    { label: "Documents for review",  path: "/confirm-documents",     icon: ICONS.docs },
+    { label: "Applications",          path: "/student-applications",  icon: ICONS.apps },
+    { label: "Individual Study Plan", path: "/iup",                   icon: ICONS.iup },
+    { label: "Peer Advisor",          path: null, note: "app",        icon: ICONS.advisor },
+    { label: "AI-Survey",             path: null, note: "app",        icon: ICONS.survey },
   ];
 
   const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -199,112 +217,174 @@
 }
 #myduSidebar {
   position: fixed; left: 0; top: 0; bottom: 0; width: 236px; z-index: 9500;
-  background: rgba(18,20,24,.98); color: #e8eaee;
-  display: flex; flex-direction: column; gap: 4px; padding: 12px 10px 10px;
-  border-right: 1px solid rgba(255,255,255,.08);
-  font-family: Roboto, Inter, system-ui, sans-serif;
+  background: linear-gradient(180deg, #13161c 0%, #0f1116 100%);
+  color: #e8eaee;
+  display: flex; flex-direction: column; gap: 3px; padding: 14px 10px 12px;
+  border-right: 1px solid rgba(255,255,255,.075);
+  font-family: Inter, Roboto, system-ui, -apple-system, sans-serif;
   box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
 }
 html.mydu-collapsed #myduSidebar,
 html.mydu-no-sidebar #myduSidebar { display: none !important; }
 
 #myduSidebarTogglePill {
-  position: fixed; left: 10px; top: 10px; z-index: 9501;
-  display: none; align-items: center; gap: 6px;
-  background: rgba(18,20,24,.95); color: #e8eaee;
-  border: 1px solid rgba(255,255,255,.14); border-radius: 9px;
-  padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
-  font-family: Roboto, Inter, system-ui, sans-serif;
-  box-shadow: 0 4px 12px rgba(0,0,0,.35);
+  position: fixed; left: 12px; top: 12px; z-index: 9501;
+  display: none; align-items: center; gap: 7px;
+  background: rgba(19,22,28,.94); color: #eef0f4;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+  padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: Inter, Roboto, system-ui, sans-serif;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  transition: background .15s ease, border-color .15s ease;
 }
-#myduSidebarTogglePill:hover { background: rgba(34,38,46,.98); }
+#myduSidebarTogglePill:hover { background: #1c2029; border-color: rgba(255,255,255,.22); }
 html.mydu-collapsed #myduSidebarTogglePill { display: inline-flex; }
 html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
 
 #myduSidebar .mydu-head-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 2px 4px 6px 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 4px 10px 6px;
 }
-#myduSidebar .mydu-brand { font-size: 15px; font-weight: 700; letter-spacing:.2px; opacity:.95; }
+#myduSidebar .mydu-brand {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; color: #f3f5f8;
+}
+#myduSidebar .mydu-brand-mark {
+  width: 24px; height: 24px; border-radius: 7px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #5b7cfa 0%, #3b5bdb 100%);
+  color: #fff; box-shadow: 0 2px 8px rgba(76, 110, 245, .35);
+}
+#myduSidebar .mydu-brand-tag {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .05em;
+  padding: 1px 5px; border-radius: 4px;
+  background: rgba(91,124,250,.15); color: #8da6ff;
+  border: 1px solid rgba(91,124,250,.28);
+}
 #myduSidebar .mydu-collapse-btn {
-  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
-  color: #cdd2da; border-radius: 7px; width: 26px; height: 24px;
-  cursor: pointer; font-size: 13px; line-height: 1; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  color: #9aa2b2; border-radius: 7px; width: 28px; height: 26px;
+  cursor: pointer; padding: 0;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
-#myduSidebar .mydu-collapse-btn:hover { background: rgba(255,255,255,.14); color: #fff; }
+#myduSidebar .mydu-collapse-btn:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.16); color: #fff; }
 
 #myduSidebar .mydu-profile {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 7px 9px; margin: 0 0 6px; border-radius: 9px;
-  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 9px; margin: 0 0 8px; border-radius: 10px;
+  background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07);
 }
-#myduSidebar .mydu-profile-info { min-width: 0; }
+#myduSidebar .mydu-avatar {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
+  background: rgba(91,124,250,.18); color: #a5b8ff;
+  border: 1px solid rgba(91,124,250,.3);
+}
+#myduSidebar .mydu-profile-info { min-width: 0; flex: 1; }
 #myduSidebar .mydu-profile-name {
   font-size: 12.5px; font-weight: 600; color: #f1f3f5;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #myduSidebar .mydu-profile-sub {
-  font-size: 10.5px; color: rgba(232,234,238,.5);
+  font-size: 10.5px; color: #7e8696;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #myduSidebar .mydu-notif-pill {
-  flex-shrink: 0; font-size: 11px; font-weight: 700;
+  flex-shrink: 0; font-size: 10.5px; font-weight: 700;
   padding: 2px 7px; border-radius: 999px;
-  background: #4c74ff; color: #fff;
+  background: #4c6ef5; color: #fff;
 }
-#myduSidebar .mydu-notif-pill.is-zero {
-  background: rgba(255,255,255,.08); color: rgba(232,234,238,.5); font-weight: 500;
-}
+#myduSidebar .mydu-notif-pill.is-zero { display: none; }
 
-#myduSidebar .mydu-search-wrap { position: relative; margin: 0 0 6px; }
+#myduSidebar .mydu-search-wrap { position: relative; margin: 0 0 8px; }
+#myduSidebar .mydu-search-ico {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  color: #6f7787; display: inline-flex; pointer-events: none;
+}
 #myduSidebar .mydu-search {
-  width: 100%; box-sizing: border-box; background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.09); color: inherit; border-radius: 10px;
-  padding: 7px 44px 7px 10px; font-size: 12.5px; outline: none;
+  width: 100%; box-sizing: border-box; background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.085); color: #eef0f4; border-radius: 9px;
+  padding: 7px 46px 7px 30px; font-size: 12.5px; outline: none;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }
-#myduSidebar .mydu-search:focus { border-color: rgba(80,120,255,.7); }
-#myduSidebar .mydu-search::placeholder { color: rgba(232,234,238,.45); }
+#myduSidebar .mydu-search:focus {
+  background: rgba(255,255,255,.065);
+  border-color: rgba(91,124,250,.75);
+  box-shadow: 0 0 0 3px rgba(91,124,250,.15);
+}
+#myduSidebar .mydu-search::placeholder { color: #6f7787; }
 #myduSidebar .mydu-kbd {
-  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-  font-size: 10px; padding: 1px 5px; border-radius: 5px;
-  background: rgba(255,255,255,.08); color: rgba(232,234,238,.55);
-  pointer-events: none;
+  position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+  font-size: 10px; font-weight: 600; padding: 2px 5px; border-radius: 5px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08);
+  color: #8b93a5; pointer-events: none;
 }
 
-#myduSidebar a.mydu-item, #myduSidebar div.mydu-item {
-  display: flex; align-items: center; gap: 10px;
-  color: #cdd2da; text-decoration: none; font-size: 13px;
-  padding: 8px 10px; border-radius: 9px; cursor: pointer; line-height: 1.2;
+#myduSidebar .mydu-nav {
+  display: flex; flex-direction: column; gap: 2px;
+  overflow-y: auto; padding-right: 1px;
 }
-#myduSidebar a.mydu-item:hover, #myduSidebar div.mydu-item:hover { background: rgba(255,255,255,.07); color:#fff; }
-#myduSidebar a.mydu-item.active { background: rgba(80,120,255,.22); color: #fff; }
-#myduSidebar .mydu-disabled { opacity: .38; cursor: default; }
-#myduSidebar .mydu-badge { margin-left: auto; font-size: 10px; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.09); color: rgba(232,234,238,.6); }
+#myduSidebar a.mydu-item, #myduSidebar div.mydu-item {
+  position: relative; display: flex; align-items: center; gap: 9px;
+  color: #b4bccb; text-decoration: none; font-size: 13px; font-weight: 500;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer; line-height: 1.2;
+  transition: background .14s ease, color .14s ease;
+}
+#myduSidebar .mydu-item-ico {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; opacity: .78;
+}
+#myduSidebar a.mydu-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+#myduSidebar a.mydu-item:hover .mydu-item-ico { opacity: 1; }
+#myduSidebar a.mydu-item.active {
+  background: rgba(91,124,250,.16);
+  color: #fff; font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(91,124,250,.28);
+}
+#myduSidebar a.mydu-item.active::before {
+  content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px;
+  border-radius: 0 3px 3px 0; background: #6b8afd;
+}
+#myduSidebar a.mydu-item.active .mydu-item-ico { color: #8da6ff; opacity: 1; }
+#myduSidebar .mydu-disabled { opacity: .42; cursor: default; }
+#myduSidebar .mydu-badge {
+  margin-left: auto; font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+  padding: 2px 5px; border-radius: 5px;
+  background: rgba(255,255,255,.07); color: #9aa2b2;
+}
 
 #myduSidebar .mydu-bottom {
-  margin-top: auto; padding-top: 8px;
-  border-top: 1px solid rgba(255,255,255,.07);
-  display: flex; flex-direction: column; gap: 4px;
+  margin-top: auto; padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,.075);
+  display: flex; flex-direction: column; gap: 8px;
 }
 #myduSidebar .mydu-quick-links {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
 }
 #myduSidebar .mydu-qbtn {
-  display: inline-flex; align-items: center; justify-content: center;
-  padding: 5px 6px; border-radius: 7px; font-size: 11px; font-weight: 600;
-  color: #cdd2da; background: rgba(255,255,255,.05);
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+  color: #c8cfdc; background: rgba(255,255,255,.045);
   border: 1px solid rgba(255,255,255,.08); text-decoration: none; cursor: pointer;
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
 }
-#myduSidebar .mydu-qbtn:hover { background: rgba(255,255,255,.11); color: #fff; }
+#myduSidebar .mydu-qbtn:hover { background: rgba(255,255,255,.095); border-color: rgba(255,255,255,.16); color: #fff; }
 #myduSidebar .mydu-footer-row {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 4px 4px 0; font-size: 11px; color: rgba(232,234,238,.38);
+  padding: 0 2px; font-size: 11px; color: #676f7e;
 }
 #myduSidebar .mydu-logout-btn {
-  background: none; border: none; color: rgba(255,130,130,.82);
-  font-size: 11px; font-weight: 600; cursor: pointer; padding: 2px 4px;
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.2);
+  color: #f89696; border-radius: 6px;
+  font-size: 11px; font-weight: 600; cursor: pointer; padding: 3px 8px;
+  transition: background .14s ease, color .14s ease, border-color .14s ease;
 }
-#myduSidebar .mydu-logout-btn:hover { color: #ff9c9c; text-decoration: underline; }
+#myduSidebar .mydu-logout-btn:hover { background: rgba(248,113,113,.18); border-color: rgba(248,113,113,.38); color: #fecaca; }
 
 @media (min-width: 1024px) {
   html.mydu-on:not(.mydu-collapsed):not(.mydu-no-sidebar) > body > #app > [class*="AppShell-root"] { padding-left: 236px !important; }
@@ -315,39 +395,61 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
 .mydu-native-hidden { display: none !important; }
 
 /* ---- weekly table & toolbar ---- */
-#myduWeekTableWrap { padding: 18px 16px 40px; font-family: Roboto, Inter, system-ui, sans-serif; }
+#myduWeekTableWrap { padding: 18px 16px 40px; font-family: Inter, Roboto, system-ui, sans-serif; box-sizing: border-box; }
 .mydu-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 10px; margin: 0 0 12px;
+  gap: 10px; margin: 0 0 14px; padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(125,125,125,.07);
+  border: 1px solid rgba(125,125,125,.18);
 }
 .mydu-toolbar-left, .mydu-toolbar-right {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
 }
-.mydu-toolbar h3 { margin: 0 4px 0 0; font-size: 16px; font-weight: 700; }
+.mydu-toolbar h3 { margin: 0 2px 0 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.mydu-btn-group {
+  display: inline-flex; align-items: center;
+  border: 1px solid rgba(125,125,125,.24); border-radius: 8px;
+  overflow: hidden; background: rgba(125,125,125,.06);
+}
+.mydu-btn-group .mydu-btn {
+  border: none; border-radius: 0; background: transparent;
+  border-right: 1px solid rgba(125,125,125,.2);
+}
+.mydu-btn-group .mydu-btn:last-child { border-right: none; }
 .mydu-btn {
-  background: rgba(125,125,125,.12); color: inherit;
-  border: 1px solid rgba(125,125,125,.28); border-radius: 7px;
-  padding: 4px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(125,125,125,.11); color: inherit;
+  border: 1px solid rgba(125,125,125,.24); border-radius: 8px;
+  padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  line-height: 1.25; transition: background .14s ease, border-color .14s ease;
 }
 .mydu-btn option {
   background: var(--mantine-color-body, #181b21);
   color: var(--mantine-color-text, #e8eaee);
 }
-.mydu-btn:hover:not(:disabled) { background: rgba(125,125,125,.22); }
-.mydu-btn:disabled { opacity: .4; cursor: default; }
+.mydu-btn:hover:not(:disabled) { background: rgba(125,125,125,.2); }
+.mydu-btn:disabled { opacity: .38; cursor: default; }
 .mydu-pill-toggle {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 9px; border-radius: 999px; font-size: 12px; cursor: pointer;
-  border: 1px solid rgba(125,125,125,.28); background: rgba(125,125,125,.08);
-  user-select: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer;
+  border: 1px solid rgba(125,125,125,.22); background: rgba(125,125,125,.06);
+  user-select: none; line-height: 1.25;
+  transition: background .14s ease, border-color .14s ease;
 }
-.mydu-pill-toggle input { margin: 0; accent-color: #4c74ff; cursor: pointer; }
+.mydu-pill-toggle:hover { background: rgba(125,125,125,.14); }
+.mydu-pill-toggle.is-on {
+  background: rgba(91,124,250,.16);
+  border-color: rgba(91,124,250,.4);
+  color: #b7c8ff;
+}
+.mydu-pill-toggle input { margin: 0; accent-color: #5b7cfa; cursor: pointer; }
 .mydu-live-chip {
   font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-  background: rgba(80,120,255,.15); color: #7fa2ff; border: 1px solid rgba(80,120,255,.32);
+  background: rgba(91,124,250,.14); color: #8da6ff; border: 1px solid rgba(91,124,250,.32);
 }
 .mydu-live-chip.is-now {
-  background: rgba(16,185,129,.16); color: #14c98e; border-color: rgba(16,185,129,.35);
+  background: rgba(16,185,129,.15); color: #20d498; border-color: rgba(16,185,129,.35);
 }
 
 #myduWeekTable { width: 100%; border-collapse: collapse; background: transparent; }
@@ -438,17 +540,26 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
 
   let sidebarNotifCount = 0;
 
+  function getInitials(name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "DU";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
   function updateSidebarProfileAndNotif() {
     const sb = document.getElementById("myduSidebar");
     if (!sb) return;
     const prof = readUserProfile();
+    const avatarEl = sb.querySelector(".mydu-avatar");
     const nameEl = sb.querySelector(".mydu-profile-name");
     const subEl = sb.querySelector(".mydu-profile-sub");
     const pillEl = sb.querySelector(".mydu-notif-pill");
+    if (avatarEl) avatarEl.textContent = getInitials(prof.name);
     if (nameEl) nameEl.textContent = prof.name;
-    if (subEl) subEl.textContent = prof.sub || "My DU";
+    if (subEl) subEl.textContent = prof.sub || "Astana IT University";
     if (pillEl) {
-      pillEl.textContent = sidebarNotifCount > 0 ? `${sidebarNotifCount} new` : "0";
+      pillEl.textContent = sidebarNotifCount > 0 ? `${sidebarNotifCount}` : "0";
       pillEl.classList.toggle("is-zero", sidebarNotifCount <= 0);
     }
   }
@@ -463,7 +574,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
       pill.id = "myduSidebarTogglePill";
       pill.type = "button";
       pill.title = "Expand sidebar";
-      pill.textContent = "☰ My DU";
+      pill.innerHTML = `${ICONS.expand}<span>My DU</span>`;
       pill.addEventListener("click", () => {
         saveSettingPatch({ sidebarCollapsed: false });
         applyLayoutClasses();
@@ -481,32 +592,40 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     sb.id = "myduSidebar";
     sb.innerHTML = `
       <div class="mydu-head-row">
-        <div class="mydu-brand">➕ My DU</div>
-        <button class="mydu-collapse-btn" type="button" title="Collapse sidebar">«</button>
+        <div class="mydu-brand">
+          <span class="mydu-brand-mark">${ICONS.brand}</span>
+          <span>My DU</span>
+          <span class="mydu-brand-tag">WEB</span>
+        </div>
+        <button class="mydu-collapse-btn" type="button" title="Collapse sidebar">${ICONS.collapse}</button>
       </div>
       <div class="mydu-profile">
+        <div class="mydu-avatar">${escapeHtml(getInitials(prof.name))}</div>
         <div class="mydu-profile-info">
           <div class="mydu-profile-name">${escapeHtml(prof.name)}</div>
-          <div class="mydu-profile-sub">${escapeHtml(prof.sub || "My DU")}</div>
+          <div class="mydu-profile-sub">${escapeHtml(prof.sub || "Astana IT University")}</div>
         </div>
-        <span class="mydu-notif-pill ${sidebarNotifCount > 0 ? "" : "is-zero"}" title="Notifications">${sidebarNotifCount > 0 ? `${sidebarNotifCount} new` : "0"}</span>
+        <span class="mydu-notif-pill ${sidebarNotifCount > 0 ? "" : "is-zero"}" title="Unread notifications">${sidebarNotifCount > 0 ? `${sidebarNotifCount}` : "0"}</span>
       </div>
       <div class="mydu-search-wrap">
-        <input class="mydu-search" type="text" placeholder="Search by services" autocomplete="off" />
-        <span class="mydu-kbd">Ctrl+K</span>
+        <span class="mydu-search-ico">${ICONS.search}</span>
+        <input class="mydu-search" type="text" placeholder="Search services..." autocomplete="off" />
+        <span class="mydu-kbd">Ctrl K</span>
       </div>
-      ${SIDEBAR_ITEMS.map(it => it.path
-        ? `<a class="mydu-item" href="${escapeHtml(it.path)}" data-path="${escapeHtml(it.path)}"><span>${escapeHtml(it.label)}</span></a>`
-        : `<div class="mydu-item mydu-disabled" title="Only in the mobile app"><span>${escapeHtml(it.label)}</span><span class="mydu-badge">app</span></div>`
-      ).join("")}
+      <div class="mydu-nav">
+        ${SIDEBAR_ITEMS.map(it => it.path
+          ? `<a class="mydu-item" href="${escapeHtml(it.path)}" data-path="${escapeHtml(it.path)}"><span class="mydu-item-ico">${it.icon}</span><span>${escapeHtml(it.label)}</span></a>`
+          : `<div class="mydu-item mydu-disabled" title="Only in the mobile app"><span class="mydu-item-ico">${it.icon}</span><span>${escapeHtml(it.label)}</span><span class="mydu-badge">app</span></div>`
+        ).join("")}
+      </div>
       <div class="mydu-bottom">
         <div class="mydu-quick-links">
-          <a class="mydu-qbtn" href="https://learn.astanait.edu.kz/" target="_blank" rel="noopener noreferrer">Learn</a>
-          <a class="mydu-qbtn" href="https://outlook.office.com/" target="_blank" rel="noopener noreferrer">Outlook</a>
+          <a class="mydu-qbtn" href="https://learn.astanait.edu.kz/" target="_blank" rel="noopener noreferrer"><span>Learn</span>${ICONS.ext}</a>
+          <a class="mydu-qbtn" href="https://outlook.office.com/" target="_blank" rel="noopener noreferrer"><span>Outlook</span>${ICONS.ext}</a>
         </div>
         <div class="mydu-footer-row">
-          <span>my-du-web/${escapeHtml(getExtVersion())}</span>
-          <button class="mydu-logout-btn" type="button">Logout</button>
+          <span>v${escapeHtml(getExtVersion())}</span>
+          <button class="mydu-logout-btn" type="button">${ICONS.logout}<span>Logout</span></button>
         </div>
       </div>`;
     document.body.appendChild(sb);
@@ -1043,6 +1162,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
       let wrap = document.getElementById("myduWeekTableWrap");
       if (wrap && !wrap.isConnected) wrap = null;
 
+      const isAllHours = settings.showAllLessons || settings.shiftPreset === "all";
       const toolbarHtml = `
         <div class="mydu-toolbar">
           <div class="mydu-toolbar-left">
@@ -1053,25 +1173,27 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
               <option value="2" ${settings.term === "2" ? "selected" : ""}>T2</option>
               <option value="3" ${settings.term === "3" ? "selected" : ""}>T3</option>
             </select>
-            <button type="button" class="mydu-btn" data-act="prev" ${displayedWeek <= 1 ? "disabled" : ""}>← Prev</button>
-            <button type="button" class="mydu-btn" data-act="curr" ${selectedWeek == null || displayedWeek === currentWeekNum ? "disabled" : ""}>Current</button>
-            <button type="button" class="mydu-btn" data-act="next">Next →</button>
+            <div class="mydu-btn-group">
+              <button type="button" class="mydu-btn" data-act="prev" ${displayedWeek <= 1 ? "disabled" : ""}>← Prev</button>
+              <button type="button" class="mydu-btn" data-act="curr" ${selectedWeek == null || displayedWeek === currentWeekNum ? "disabled" : ""}>Current</button>
+              <button type="button" class="mydu-btn" data-act="next">Next →</button>
+            </div>
             <span class="mydu-live-chip ${rendered.hl.isNow ? "is-now" : ""}" style="${rendered.hl.statusText ? "" : "display:none"}">${escapeHtml(rendered.hl.statusText)}</span>
           </div>
           <div class="mydu-toolbar-right">
-            <label class="mydu-pill-toggle">
-              <input type="checkbox" data-filter="all" ${settings.showAllLessons || settings.shiftPreset === "all" ? "checked" : ""} />
+            <label class="mydu-pill-toggle ${isAllHours ? "is-on" : ""}">
+              <input type="checkbox" data-filter="all" ${isAllHours ? "checked" : ""} />
               <span>All hours</span>
             </label>
-            <label class="mydu-pill-toggle">
+            <label class="mydu-pill-toggle ${settings.showOnlineLessons ? "is-on" : ""}">
               <input type="checkbox" data-filter="online" ${settings.showOnlineLessons ? "checked" : ""} />
               <span>Online</span>
             </label>
-            <label class="mydu-pill-toggle" title="Show original mobile cards underneath">
+            <label class="mydu-pill-toggle ${showNativeCards ? "is-on" : ""}" title="Show original mobile cards underneath">
               <input type="checkbox" data-filter="native" ${showNativeCards ? "checked" : ""} />
               <span>Native</span>
             </label>
-            <button type="button" class="mydu-btn" data-act="ics">Download .ics</button>
+            <button type="button" class="mydu-btn" data-act="ics">${ICONS.download}<span>.ics</span></button>
           </div>
         </div>`;
 
@@ -1152,6 +1274,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     });
     if (nativeCb) nativeCb.addEventListener("change", () => {
       showNativeCards = nativeCb.checked;
+      if (nativeCb.parentElement) nativeCb.parentElement.classList.toggle("is-on", showNativeCards);
       hideNativeScheduleCards(true);
     });
   }
