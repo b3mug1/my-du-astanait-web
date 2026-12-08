@@ -329,6 +329,10 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
   border: 1px solid rgba(125,125,125,.28); border-radius: 7px;
   padding: 4px 9px; font-size: 12px; font-weight: 600; cursor: pointer;
 }
+.mydu-btn option {
+  background: var(--mantine-color-body, #181b21);
+  color: var(--mantine-color-text, #e8eaee);
+}
 .mydu-btn:hover:not(:disabled) { background: rgba(125,125,125,.22); }
 .mydu-btn:disabled { opacity: .4; cursor: default; }
 .mydu-pill-toggle {
@@ -592,6 +596,14 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
   }
 
   function visibleLesson(it) {
+    if (!it) return false;
+    const hasContent = Boolean(
+      (it.subjectName && String(it.subjectName).trim()) ||
+      (it.teacherName && String(it.teacherName).trim()) ||
+      (it.classroom && String(it.classroom).trim()) ||
+      (it.link && String(it.link).trim())
+    );
+    if (!hasContent) return false;
     if (!settings.showOnlineLessons && it.online && it.link && String(it.link).includes("learn.astanait.edu.kz")) {
       return false;
     }
@@ -602,34 +614,61 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
   }
 
   function getTermCandidates(now = new Date()) {
-    if (settings.studyYear && settings.term) {
-      return [{ studyYear: String(settings.studyYear), term: String(settings.term) }];
-    }
     const y = now.getFullYear();
     const m = now.getMonth() + 1;
+    // Astana IT University trimester schedule:
+    // T1: Sep-Nov (studyYear = y), T2: Dec-Feb (studyYear = y in Dec, y-1 in Jan-Feb), T3: Mar-May (studyYear = y-1)
     let defaults;
-    if (m >= 8) {
+    if (m >= 9 && m <= 11) {
       defaults = [
         { studyYear: String(y), term: "1" },
-        { studyYear: String(y - 1), term: "1" },
+        { studyYear: String(y), term: "2" },
       ];
-    } else if (m <= 5) {
+    } else if (m === 12) {
+      defaults = [
+        { studyYear: String(y), term: "2" },
+        { studyYear: String(y), term: "1" },
+      ];
+    } else if (m === 1 || m === 2) {
       defaults = [
         { studyYear: String(y - 1), term: "2" },
         { studyYear: String(y), term: "2" },
+        { studyYear: String(y - 1), term: "3" },
+      ];
+    } else if (m >= 3 && m <= 5) {
+      defaults = [
+        { studyYear: String(y - 1), term: "3" },
+        { studyYear: String(y), term: "3" },
+        { studyYear: String(y - 1), term: "2" },
+      ];
+    } else if (m === 8) {
+      defaults = [
+        { studyYear: String(y), term: "1" },
+        { studyYear: String(y - 1), term: "3" },
       ];
     } else {
       defaults = [
         { studyYear: String(y - 1), term: "3" },
-        { studyYear: String(y - 1), term: "2" },
         { studyYear: String(y), term: "3" },
       ];
+    }
+
+    if (settings.studyYear && settings.term) {
+      return [{ studyYear: String(settings.studyYear), term: String(settings.term) }];
     }
     if (settings.studyYear) {
       return [{ studyYear: String(settings.studyYear), term: defaults[0].term }];
     }
     if (settings.term) {
-      return defaults.map(d => ({ studyYear: d.studyYear, term: String(settings.term) }));
+      const seen = new Set();
+      return defaults
+        .map(d => ({ studyYear: d.studyYear, term: String(settings.term) }))
+        .filter(d => {
+          const k = d.studyYear + ":" + d.term;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
     }
     return defaults;
   }
@@ -923,11 +962,13 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
 
     try {
       let result = null;
+      let usedCandidate = null;
       for (const cand of getTermCandidates()) {
         const attempt = await fetchScheduleForTerm(cand.studyYear, cand.term, selectedWeek);
         if (myRunId !== buildRunId || !location.pathname.startsWith("/schedule")) return;
         if (!attempt) continue;
         result = attempt;
+        usedCandidate = cand;
         if (Array.isArray(attempt.data && attempt.data.slots) && attempt.data.slots.length > 0) {
           break;
         }
@@ -970,6 +1011,12 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
         <div class="mydu-toolbar">
           <div class="mydu-toolbar-left">
             <h3>Week ${escapeHtml(displayedWeek)}</h3>
+            <select class="mydu-btn" data-act="term" title="Trimester (${escapeHtml(usedCandidate ? `${usedCandidate.studyYear} · T${usedCandidate.term}` : "Auto")})">
+              <option value="" ${!settings.term ? "selected" : ""}>Auto (T${escapeHtml(usedCandidate ? usedCandidate.term : "?")})</option>
+              <option value="1" ${settings.term === "1" ? "selected" : ""}>T1</option>
+              <option value="2" ${settings.term === "2" ? "selected" : ""}>T2</option>
+              <option value="3" ${settings.term === "3" ? "selected" : ""}>T3</option>
+            </select>
             <button type="button" class="mydu-btn" data-act="prev" ${displayedWeek <= 1 ? "disabled" : ""}>← Prev</button>
             <button type="button" class="mydu-btn" data-act="curr" ${selectedWeek == null || displayedWeek === currentWeekNum ? "disabled" : ""}>Current</button>
             <button type="button" class="mydu-btn" data-act="next">Next →</button>
@@ -1021,6 +1068,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
   }
 
   function bindToolbarEvents(wrap) {
+    const termSel = wrap.querySelector('[data-act="term"]');
     const prevBtn = wrap.querySelector('[data-act="prev"]');
     const currBtn = wrap.querySelector('[data-act="curr"]');
     const nextBtn = wrap.querySelector('[data-act="next"]');
@@ -1028,6 +1076,11 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     const allCb = wrap.querySelector('[data-filter="all"]');
     const onlineCb = wrap.querySelector('[data-filter="online"]');
 
+    if (termSel) termSel.addEventListener("change", () => {
+      selectedWeek = null;
+      saveSettingPatch({ term: termSel.value });
+      buildWeekTable();
+    });
     if (prevBtn) prevBtn.addEventListener("click", () => {
       const base = lastRenderedSchedule ? lastRenderedSchedule.weekNum : (currentWeekNum || 1);
       selectedWeek = Math.max(1, Number(base) - 1);
@@ -1278,6 +1331,9 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
         let learnRelevant = false;
         for (const [k, v] of Object.entries(changes)) {
           next[k] = v.newValue;
+          if (k === "term" || k === "studyYear") {
+            selectedWeek = null;
+          }
           if (["shiftPreset", "rangeStart", "rangeEnd", "showAllLessons", "showOnlineLessons", "studyYear", "term"].includes(k)) {
             scheduleRelevant = true;
           }
