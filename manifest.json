@@ -1,8 +1,13 @@
 {
   "manifest_version": 3,
   "name": "My DU Web Unlock",
-  "version": "1.1.6",
+  "version": "1.2.0",
   "description": "Unlocks web access to My DU (astanait.edu.kz) by emulating the mobile app environment.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "My DU Web Unlock"
+  },
   "content_scripts": [
     {
       "matches": ["*://my-du.astanait.edu.kz/*"],

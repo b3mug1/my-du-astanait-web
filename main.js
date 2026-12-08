@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  // 2) Stable fake device_id (the device is remembered between sessions)
+  // 1) Stable fake device_id (the device is remembered between sessions)
   var DID_KEY = "mydu_unlock_device_id";
   var did = null;
   try { did = localStorage.getItem(DID_KEY); } catch (e) {}
@@ -14,7 +14,7 @@
     try { localStorage.setItem(DID_KEY, did); } catch (e2) {}
   }
 
-  // 3) Rewrite device_info in outgoing JSON: platform: web -> android, substitute device_id
+  // 2) Rewrite device_info in outgoing JSON: platform: web -> android, substitute device_id
   function fixBody(body) {
     if (typeof body !== "string" || body.length < 12) return body;
     if (body.indexOf("device_info") === -1) return body;
@@ -63,17 +63,20 @@
   };
 
   // ---------------------------------------------------------------------------
-  // 4) Fake native side of the RN WebView bridge.
+  // 3) Fake native side of the RN WebView bridge.
   // The site posts {id, method, payload} (ReactNativeWebView.postMessage),
   // and expects a response via window message event: {id, result} (JSON string).
-  // Previously the fake bridge swallowed messages — buttons didn't work.
-  // Now we honestly execute navigate/back/reload/openLink, etc.
   // ---------------------------------------------------------------------------
 
-  var APP_ID = "9.9.9"; // truthy version — update checks openLink (apprequests sd("openLink")) consider null a reason for 'needUpdateApp'
+  var APP_ID = "9.9.9"; // truthy version — update checks consider null a reason for 'needUpdateApp'
+  var notifCount = 0;
+
+  function applyTitle(baseTitle) {
+    var clean = String(baseTitle || "My DU").replace(/^\(\d+\)\s*/, "");
+    document.title = notifCount > 0 ? "(" + notifCount + ") " + clean : clean;
+  }
 
   function respond(id, result) {
-    // The app's handler: AR(o.data) — data must be a JSON STRING {id, result}
     // Dispatch asynchronously so listener registration right after postMessage has time
     var payload = JSON.stringify({ id: id, result: result });
     setTimeout(function () {
@@ -88,22 +91,143 @@
     else { location.assign("/" + String(path).replace(/^\/+/, "")); }
   }
 
-  function handle(method, payload) {
+  function performLogout() {
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+      if (did) localStorage.setItem(DID_KEY, did);
+    } catch (e) {}
+    location.assign("/login");
+  }
+
+  function pickFiles(isImage, payload) {
+    return new Promise(function (resolve) {
+      if (!document.body && !document.documentElement) {
+        resolve(null);
+        return;
+      }
+      var input = document.createElement("input");
+      input.type = "file";
+      input.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;";
+      if (payload && typeof payload.accept === "string") {
+        input.accept = payload.accept;
+      } else if (isImage) {
+        input.accept = "image/*";
+      }
+      if (payload && payload.multiple) {
+        input.multiple = true;
+      }
+
+      var settled = false;
+      function finish(val) {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener("focus", onFocusBack, true);
+        if (input.parentNode) input.parentNode.removeChild(input);
+        resolve(val);
+      }
+
+      function readFile(file) {
+        return new Promise(function (res) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            var dataUrl = String(reader.result || "");
+            var commaIdx = dataUrl.indexOf(",");
+            var base64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : "";
+            res({
+              name: file.name,
+              fileName: file.name,
+              type: file.type || "application/octet-stream",
+              mimeType: file.type || "application/octet-stream",
+              size: file.size,
+              uri: dataUrl,
+              dataUrl: dataUrl,
+              base64: base64,
+            });
+          };
+          reader.onerror = function () { res(null); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function onFocusBack() {
+        setTimeout(function () {
+          if (!settled && (!input.files || input.files.length === 0)) {
+            finish(null);
+          }
+        }, 400);
+      }
+
+      input.addEventListener("change", function () {
+        var list = input.files ? Array.prototype.slice.call(input.files) : [];
+        if (list.length === 0) {
+          finish(null);
+          return;
+        }
+        Promise.all(list.map(readFile)).then(function (items) {
+          var valid = items.filter(Boolean);
+          if (valid.length === 0) finish(null);
+          else if (input.multiple) finish(valid);
+          else finish(valid[0]);
+        });
+      });
+
+      input.addEventListener("cancel", function () {
+        finish(null);
+      });
+
+      (document.body || document.documentElement).appendChild(input);
+      window.addEventListener("focus", onFocusBack, true);
+      try {
+        input.click();
+      } catch (e) {
+        finish(null);
+      }
+    });
+  }
+
+  function triggerDownloadOrOpen(url, fileName) {
+    if (typeof url !== "string" || !url) return false;
+    var trimmed = url.trim();
+    if (/^(https?:|blob:|data:)/i.test(trimmed)) {
+      if (fileName || /^(blob:|data:)/i.test(trimmed)) {
+        var a = document.createElement("a");
+        a.href = trimmed;
+        if (fileName) a.download = String(fileName);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.style.display = "none";
+        (document.body || document.documentElement).appendChild(a);
+        a.click();
+        setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 100);
+        return true;
+      }
+      window.open(trimmed, "_blank", "noopener,noreferrer");
+      return true;
+    }
+    if (trimmed[0] === "/") {
+      window.open(trimmed, "_blank", "noopener,noreferrer");
+      return true;
+    }
+    return false;
+  }
+
+  function handleAsync(method, payload) {
     switch (method) {
       case "navigate":
       case "navigatePush":
         navTo(payload && payload.path);
-        break;
+        return Promise.resolve(null);
       case "goBack":
         if (history.length > 1) history.back();
         else location.assign("/mobile/menu");
-        break;
+        return Promise.resolve(null);
       case "reloadApp":
         location.reload();
-        break;
+        return Promise.resolve(null);
       case "setHeaderTitle":
-        if (payload != null) document.title = String(payload);
-        break;
+        if (payload != null) applyTitle(String(payload));
+        return Promise.resolve(null);
       case "openLink":
       case "openExternalSystem": {
         var u = payload && (payload.url || payload.link || payload);
@@ -111,44 +235,80 @@
           if (/^https?:/i.test(u)) window.open(u, "_blank", "noopener,noreferrer");
           else navTo(u);
         }
-        break;
+        return Promise.resolve(null);
+      }
+      case "openFile": {
+        var fileUrl = payload && (payload.url || payload.uri || payload.link || payload);
+        var fileName = payload && (payload.fileName || payload.name);
+        return Promise.resolve(triggerDownloadOrOpen(fileUrl, fileName));
+      }
+      case "shareFile": {
+        var sUrl = payload && (payload.url || payload.uri || payload.link || (typeof payload === "string" ? payload : ""));
+        var sName = payload && (payload.fileName || payload.name || payload.title);
+        if (navigator.share && sUrl && /^https?:/i.test(sUrl)) {
+          return navigator.share({ title: sName || "My DU", url: sUrl })
+            .then(function () { return true; })
+            .catch(function () { return triggerDownloadOrOpen(sUrl, sName); });
+        }
+        if (sUrl && triggerDownloadOrOpen(sUrl, sName)) {
+          return Promise.resolve(true);
+        }
+        if (sUrl && navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(String(sUrl))
+            .then(function () { return true; })
+            .catch(function () { return false; });
+        }
+        return Promise.resolve(false);
+      }
+      case "uploadFile":
+        return pickFiles(false, payload);
+      case "uploadImage":
+        return pickFiles(true, payload);
+      case "updateNotificationCount": {
+        var rawCount = payload && typeof payload === "object"
+          ? (payload.count != null ? payload.count : payload.value)
+          : payload;
+        var parsedCount = parseInt(rawCount, 10);
+        notifCount = isNaN(parsedCount) || parsedCount < 0 ? 0 : parsedCount;
+        applyTitle(document.title);
+        try {
+          window.dispatchEvent(new CustomEvent("mydu:notification-count", { detail: notifCount }));
+        } catch (e) {}
+        return Promise.resolve(notifCount);
       }
       case "logout":
-        try {
-          localStorage.clear();
-          sessionStorage.clear();
-          if (did) localStorage.setItem(DID_KEY, did);
-        } catch (e) {}
-        location.assign("/login");
-        break;
+        performLogout();
+        return Promise.resolve(null);
       case "getAppVersion":
-        return APP_ID;
+        return Promise.resolve(APP_ID);
       case "getUserInfo":
-        return {}; // user info is taken from the API; the bridge is unused
+        return Promise.resolve({});
       case "openCamera":
       case "scanQr":
-      case "uploadFile":
-      case "uploadImage":
-      case "openFile":
-      case "shareFile":
       case "openSecuritySettings":
       case "tokensChanged":
-      case "updateNotificationCount":
       case "setTheme":
       case "changeLanguage":
-        return null; // native-only features are disabled — but without hanging promises
+        return Promise.resolve(null);
       default:
-        return null;
+        return Promise.resolve(null);
     }
   }
+
+  window.addEventListener("mydu:logout", function () {
+    performLogout();
+  });
 
   var rnwv = {
     postMessage: function (raw) {
       try {
         var m = typeof raw === "string" ? JSON.parse(raw) : raw;
         if (m && (typeof m.id === "string" || typeof m.id === "number") && m.method) {
-          var result = handle(m.method, m.payload);
-          respond(m.id, result);
+          handleAsync(m.method, m.payload).then(function (result) {
+            respond(m.id, result);
+          }, function () {
+            respond(m.id, null);
+          });
         }
       } catch (e) {
         console.error("[MyDU-unlock] bridge parse error:", e);

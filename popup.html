@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My DU Web Unlock</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111317;
+      --surface: #181b21;
+      --border: #262b35;
+      --text: #e8eaee;
+      --muted: #8c95a6;
+      --accent: #4c74ff;
+      --accent-soft: rgba(76, 116, 255, 0.16);
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 340px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Roboto, system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.1px;
+    }
+    .status {
+      font-size: 11px;
+      color: var(--ok);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .status.show { opacity: 1; }
+    main {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .sec-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row label {
+      cursor: pointer;
+      user-select: none;
+    }
+    select, input[type="text"], input[type="time"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: #20242c; }
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(76, 116, 255, 0.4);
+      color: #dbe4ff;
+    }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px 12px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+    .link-btn:hover { color: var(--text); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">My DU Web Unlock</div>
+    <div id="saveStatus" class="status">Saved</div>
+  </header>
+
+  <main>
+    <section>
+      <div class="sec-title">Schedule</div>
+      <div class="row">
+        <label for="shiftPreset">Time window</label>
+        <select id="shiftPreset">
+          <option value="afternoon">Afternoon (12:00–19:50)</option>
+          <option value="morning">Morning (08:00–13:50)</option>
+          <option value="all">All day (00:00–23:59)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div id="customRangeRow" class="grid-2 hidden">
+        <label class="field">
+          <span>From</span>
+          <input id="rangeStart" type="time" value="12:00" />
+        </label>
+        <label class="field">
+          <span>To</span>
+          <input id="rangeEnd" type="time" value="19:50" />
+        </label>
+      </div>
+      <div class="grid-2">
+        <label class="field">
+          <span>Study year</span>
+          <input id="studyYear" type="text" inputmode="numeric" placeholder="Auto" maxlength="4" />
+        </label>
+        <label class="field">
+          <span>Term</span>
+          <select id="term">
+            <option value="">Auto</option>
+            <option value="1">1 (Fall)</option>
+            <option value="2">2 (Spring)</option>
+            <option value="3">3 (Summer)</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label for="showOnlineLessons">Show online lessons in table</label>
+        <input id="showOnlineLessons" type="checkbox" />
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">My DU Interface</div>
+      <div class="row">
+        <label for="autoRedirect">Redirect / and /mobile to /schedule</label>
+        <input id="autoRedirect" type="checkbox" />
+      </div>
+      <div class="row">
+        <label for="showSidebar">Show left sidebar</label>
+        <input id="showSidebar" type="checkbox" />
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-title">learn.astanait.edu.kz</div>
+      <div class="row">
+        <label for="hideLearnOnline">Hide online-lesson items</label>
+        <input id="hideLearnOnline" type="checkbox" />
+      </div>
+      <div class="row">
+        <label for="collapsePastWeeksLearn">Auto-collapse past weeks</label>
+        <input id="collapsePastWeeksLearn" type="checkbox" />
+      </div>
+    </section>
+
+    <div class="links">
+      <a class="btn btn-primary" href="https://my-du.astanait.edu.kz/schedule" target="_blank" rel="noopener noreferrer">Open My DU</a>
+      <a class="btn" href="https://learn.astanait.edu.kz/" target="_blank" rel="noopener noreferrer">Open Learn</a>
+    </div>
+  </main>
+
+  <footer>
+    <span id="versionLabel">v1.2.0</span>
+    <button id="resetBtn" class="link-btn" type="button">Reset defaults</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

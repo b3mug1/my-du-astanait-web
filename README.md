@@ -27,8 +27,14 @@ through `postMessage` to the mobile shell — none of that exists in a desktop b
    that contains `device_info` → login passes (200 instead of 403).
 3. **Implements the native bridge in JS**: answers `{id, method, payload}` bridge calls
    (`navigate`, `navigatePush`, `goBack`, `reloadApp`, `openLink`, `openExternalSystem`,
+   `openFile`, `shareFile`, `uploadFile`, `uploadImage`, `updateNotificationCount`,
    `logout`, `getAppVersion`, `getUserInfo`, `setHeaderTitle`, …) so menu buttons,
-   back navigation, external links and logout actually work in the browser.
+   back navigation, file uploads/downloads, notifications, external links and logout work in the browser.
+4. **Desktop UI & Schedule enhancements**:
+   - Collapsible left sidebar with profile/notification badge, `Ctrl+K` / `/` search, quick links and logout.
+   - Weekly schedule table with week switcher (`Prev`/`Current`/`Next`), live current/next class highlight, quick filters (`All hours`, `Online`), and `.ics` calendar export.
+   - Extension popup (`popup.html`) for configuring time window, study year/term, and feature toggles.
+   - `learn.astanait.edu.kz` helpers: toggleable online-lesson hiding, deadline badges, and past-week auto-collapse.
 
 ## Install
 
@@ -43,7 +49,9 @@ through `postMessage` to the mobile shell — none of that exists in a desktop b
 
 | File         | Runs in      | Purpose                                              |
 |--------------|--------------|------------------------------------------------------|
-| `manifest.json` | —         | MV3 manifest, content script registration            |
+| `manifest.json` | —         | MV3 manifest, permissions, popup, content scripts    |
 | `bridge.js`  | isolated     | Injects `main.js` into the page world at document_start |
 | `main.js`    | page (main)  | Fake `ReactNativeWebView` + XHR/fetch body rewrite + bridge handlers |
-| `ui.js`      | isolated     | Desktop sidebar, weekly schedule table, and `learn.astanait` cleanup |
+| `ui.js`      | isolated     | Desktop sidebar, weekly schedule table, and `learn.astanait` helpers |
+| `popup.html` | extension    | Extension settings popup UI                          |
+| `popup.js`   | extension    | Persists extension settings via `storage.local`      |
