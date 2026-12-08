@@ -31,10 +31,97 @@
     return body;
   }
 
+  // 2.5) Observe native SPA schedule requests/responses so ui.js uses exact active studyYear/term/week
+  var NATIVE_META_KEY = "mydu_native_schedule_meta";
+
+  function emitScheduleMeta(meta) {
+    if (!meta || (!meta.studyYear && !meta.term && !meta.weekNumber && !meta.currentWeek)) return;
+    try {
+      var prev = {};
+      try { prev = JSON.parse(sessionStorage.getItem(NATIVE_META_KEY) || "{}"); } catch (e) {}
+      var merged = Object.assign({}, prev, meta);
+      sessionStorage.setItem(NATIVE_META_KEY, JSON.stringify(merged));
+      window.dispatchEvent(new CustomEvent("mydu:native-schedule-meta", { detail: merged }));
+    } catch (e) {}
+  }
+
+  function inspectScheduleRequest(url, body) {
+    if (!url || String(url).indexOf("classSchedule") === -1) return;
+    var found = {};
+    try {
+      var sp = new URL(String(url), location.origin).searchParams;
+      if (sp.get("studyYear")) found.studyYear = String(sp.get("studyYear"));
+      if (sp.get("term")) found.term = String(sp.get("term"));
+      if (sp.get("weekNumber")) found.weekNumber = String(sp.get("weekNumber"));
+    } catch (e) {}
+    if (typeof body === "string" && body.indexOf("{") !== -1) {
+      try {
+        var j = JSON.parse(body);
+        if (j && typeof j === "object") {
+          if (j.studyYear != null) found.studyYear = String(j.studyYear);
+          if (j.term != null) found.term = String(j.term);
+          if (j.weekNumber != null) found.weekNumber = String(j.weekNumber);
+          if (Array.isArray(j.filters)) {
+            for (var i = 0; i < j.filters.length; i++) {
+              var f = j.filters[i];
+              if (!f || !f.id || f.value == null || f.value === "") continue;
+              if (f.id === "studyYear") found.studyYear = String(f.value);
+              else if (f.id === "term") found.term = String(f.value);
+              else if (f.id === "weekNumber") found.weekNumber = String(f.value);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+    emitScheduleMeta(found);
+  }
+
+  function inspectScheduleResponseText(url, txt) {
+    if (!url || String(url).indexOf("classSchedule") === -1 || !txt) return;
+    try {
+      var j = JSON.parse(txt);
+      var found = {};
+      if (typeof j === "number" && j > 0) {
+        found.currentWeek = String(j);
+      } else if (j && typeof j === "object") {
+        var cw = j.currentWeek != null ? j.currentWeek
+          : (j.CurrentWeek != null ? j.CurrentWeek
+          : (j.data && (j.data.currentWeek != null ? j.data.currentWeek : j.data.CurrentWeek)));
+        if (cw != null && cw !== "") found.currentWeek = String(cw);
+        var wn = j.weekNumber != null ? j.weekNumber
+          : (j.WeekNumber != null ? j.WeekNumber
+          : (j.data && (j.data.weekNumber != null ? j.data.weekNumber : j.data.WeekNumber)));
+        if (wn != null && wn !== "") found.weekNumber = String(wn);
+        if (j.studyYear != null) found.studyYear = String(j.studyYear);
+        if (j.term != null) found.term = String(j.term);
+      }
+      emitScheduleMeta(found);
+    } catch (e) {}
+  }
+
   // XMLHttpRequest (axios goes through it by default — it was the one returning 403)
+  var oOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (method, url) {
+    this._myduUrl = url ? String(url) : "";
+    return oOpen.apply(this, arguments);
+  };
+
   var oSend = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.send = function (body) {
     try { body = fixBody(body); } catch (e) {}
+    try {
+      var reqUrl = this._myduUrl || "";
+      if (reqUrl.indexOf("classSchedule") !== -1) {
+        inspectScheduleRequest(reqUrl, body);
+        this.addEventListener("load", function () {
+          try {
+            if (!this.responseType || this.responseType === "text") {
+              inspectScheduleResponseText(reqUrl, this.responseText);
+            }
+          } catch (e) {}
+        });
+      }
+    } catch (e) {}
     return oSend.call(this, body);
   };
 
@@ -42,14 +129,21 @@
   var oFetch = window.fetch;
   window.fetch = function () {
     var args = Array.prototype.slice.call(arguments);
+    var fetchUrl = typeof args[0] === "string"
+      ? args[0]
+      : (args[0] && args[0].url ? args[0].url : "");
+    var fetchBody = args.length >= 2 && args[1] && typeof args[1].body === "string" ? args[1].body : null;
+    try { inspectScheduleRequest(fetchUrl, fetchBody); } catch (e) {}
+
+    var p;
     if (args.length >= 2 && args[1] && typeof args[1].body === "string") {
       try { args[1] = Object.assign({}, args[1], { body: fixBody(args[1].body) }); } catch (e) {}
-      return oFetch.apply(window, args);
-    }
-    if (args[0] instanceof Request && args[0].body &&
+      p = oFetch.apply(window, args);
+    } else if (args[0] instanceof Request && args[0].body &&
         args[0].method !== "GET" && args[0].method !== "HEAD") {
       var req = args[0];
-      return req.clone().text().then(function (txt) {
+      p = req.clone().text().then(function (txt) {
+        try { inspectScheduleRequest(req.url, txt); } catch (e) {}
         var fixed = fixBody(txt);
         if (fixed !== txt) {
           return oFetch.call(window, new Request(req, { body: fixed }), args[1]);
@@ -58,8 +152,22 @@
       }).catch(function () {
         return oFetch.apply(window, args);
       });
+    } else {
+      p = oFetch.apply(window, args);
     }
-    return oFetch.apply(window, args);
+
+    if (fetchUrl && String(fetchUrl).indexOf("classSchedule") !== -1 && p && typeof p.then === "function") {
+      p.then(function (res) {
+        try {
+          if (res && res.clone) {
+            res.clone().text().then(function (txt) {
+              inspectScheduleResponseText(fetchUrl, txt);
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      }).catch(function () {});
+    }
+    return p;
   };
 
   // ---------------------------------------------------------------------------

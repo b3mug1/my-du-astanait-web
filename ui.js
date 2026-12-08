@@ -613,6 +613,15 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     return span.start >= range.start && span.start <= range.end;
   }
 
+  function readNativeScheduleMeta() {
+    try {
+      const raw = sessionStorage.getItem("mydu_native_schedule_meta");
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function getTermCandidates(now = new Date()) {
     const y = now.getFullYear();
     const m = now.getMonth() + 1;
@@ -653,6 +662,13 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
       ];
     }
 
+    const nativeMeta = readNativeScheduleMeta();
+    if (!settings.studyYear && !settings.term && nativeMeta && nativeMeta.studyYear && nativeMeta.term) {
+      defaults = [{ studyYear: String(nativeMeta.studyYear), term: String(nativeMeta.term) }, ...defaults];
+    } else if (!settings.studyYear && !settings.term && nativeMeta && nativeMeta.term) {
+      defaults = defaults.map(d => ({ studyYear: d.studyYear, term: String(nativeMeta.term) }));
+    }
+
     if (settings.studyYear && settings.term) {
       return [{ studyYear: String(settings.studyYear), term: String(settings.term) }];
     }
@@ -660,17 +676,16 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
       return [{ studyYear: String(settings.studyYear), term: defaults[0].term }];
     }
     if (settings.term) {
-      const seen = new Set();
-      return defaults
-        .map(d => ({ studyYear: d.studyYear, term: String(settings.term) }))
-        .filter(d => {
-          const k = d.studyYear + ":" + d.term;
-          if (seen.has(k)) return false;
-          seen.add(k);
-          return true;
-        });
+      defaults = defaults.map(d => ({ studyYear: d.studyYear, term: String(settings.term) }));
     }
-    return defaults;
+
+    const seen = new Set();
+    return defaults.filter(d => {
+      const k = d.studyYear + ":" + d.term;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
   }
 
   function resolveDayIndex(weekDay) {
@@ -690,12 +705,15 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     return document.querySelector("#app main .flex.flex-col.min-h-svh") || document.querySelector("#app main");
   }
 
+  let showNativeCards = false;
+
   function hideNativeScheduleCards(hide) {
     const root = getScheduleRoot();
     if (!root) return;
+    const effectiveHide = hide && !showNativeCards;
     for (const el of root.children) {
       if (el.id !== "myduWeekTableWrap") {
-        el.classList.toggle("mydu-native-hidden", hide);
+        el.classList.toggle("mydu-native-hidden", effectiveHide);
       }
     }
   }
@@ -704,6 +722,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
   let selectedWeek = null;      // null => use current week from backend
   let currentWeekNum = null;
   let lastRenderedSchedule = null;
+  let lastUsedTermKey = null;
 
   async function fetchCurrentWeek(studyYear, term) {
     const cur = await fetch(
@@ -713,8 +732,24 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     let weekNum = 0;
     if (cur.ok) {
       const txt = await cur.text();
-      try { weekNum = JSON.parse(txt).CurrentWeek || 0; } catch (e) {
+      try {
+        const j = JSON.parse(txt);
+        if (typeof j === "number") {
+          weekNum = j;
+        } else if (j && typeof j === "object") {
+          const raw = j.currentWeek ?? j.CurrentWeek ?? j.weekNumber ?? j.WeekNumber ??
+            (j.data && (j.data.currentWeek ?? j.data.CurrentWeek ?? j.data.weekNumber ?? j.data.WeekNumber));
+          weekNum = parseInt(raw, 10) || 0;
+        }
+      } catch (e) {
         weekNum = parseInt(String(txt).replace(/\D/g, ""), 10) || 0;
+      }
+    }
+    if (!weekNum) {
+      const nativeMeta = readNativeScheduleMeta();
+      if (nativeMeta && nativeMeta.currentWeek &&
+          (!nativeMeta.term || String(nativeMeta.term) === String(term))) {
+        weekNum = parseInt(nativeMeta.currentWeek, 10) || 0;
       }
     }
     return weekNum;
@@ -976,6 +1011,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
       if (!result) return;
 
       const { data, weekNum, curWeek } = result;
+      if (usedCandidate) lastUsedTermKey = `${usedCandidate.studyYear}:${usedCandidate.term}:${curWeek || 0}`;
       if (curWeek) currentWeekNum = curWeek;
       const displayedWeek = Number(data.weekNumber || weekNum || curWeek || 1);
 
@@ -1031,6 +1067,10 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
               <input type="checkbox" data-filter="online" ${settings.showOnlineLessons ? "checked" : ""} />
               <span>Online</span>
             </label>
+            <label class="mydu-pill-toggle" title="Show original mobile cards underneath">
+              <input type="checkbox" data-filter="native" ${showNativeCards ? "checked" : ""} />
+              <span>Native</span>
+            </label>
             <button type="button" class="mydu-btn" data-act="ics">Download .ics</button>
           </div>
         </div>`;
@@ -1075,6 +1115,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     const icsBtn = wrap.querySelector('[data-act="ics"]');
     const allCb = wrap.querySelector('[data-filter="all"]');
     const onlineCb = wrap.querySelector('[data-filter="online"]');
+    const nativeCb = wrap.querySelector('[data-filter="native"]');
 
     if (termSel) termSel.addEventListener("change", () => {
       selectedWeek = null;
@@ -1108,6 +1149,10 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     if (onlineCb) onlineCb.addEventListener("change", () => {
       saveSettingPatch({ showOnlineLessons: onlineCb.checked });
       buildWeekTable();
+    });
+    if (nativeCb) nativeCb.addEventListener("change", () => {
+      showNativeCards = nativeCb.checked;
+      hideNativeScheduleCards(true);
     });
   }
 
@@ -1377,6 +1422,20 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
   loadSettingsFromStorage();
 
   if (HOST_MYDU) {
+    window.addEventListener("mydu:native-schedule-meta", (ev) => {
+      const meta = ev && ev.detail;
+      if (!meta || !location.pathname.startsWith("/schedule")) return;
+      if (settings.studyYear || settings.term) return;
+      if (meta.studyYear && meta.term) {
+        const key = `${meta.studyYear}:${meta.term}:${meta.currentWeek || 0}`;
+        if (key !== lastUsedTermKey) {
+          buildWeekTable();
+        }
+      } else if (meta.currentWeek && selectedWeek == null && String(meta.currentWeek) !== String(currentWeekNum)) {
+        buildWeekTable();
+      }
+    });
+
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", () => {
         injectSidebar();
