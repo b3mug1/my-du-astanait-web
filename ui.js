@@ -196,6 +196,8 @@
     ext: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>`,
     logout: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>`,
     download: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>`,
+    pin: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+    user: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
   };
 
   const SIDEBAR_ITEMS = [
@@ -452,36 +454,146 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
   background: rgba(16,185,129,.15); color: #20d498; border-color: rgba(16,185,129,.35);
 }
 
-#myduWeekTable { width: 100%; border-collapse: collapse; background: transparent; }
-#myduWeekTable th, #myduWeekTable td {
-  border: 1px solid var(--mantine-color-dark-4, rgba(125,125,125,.25));
-  padding: 6px 8px; vertical-align: top; font-size: 12.5px;
-  min-width: 145px;
+.mydu-table-card {
+  border-radius: 14px;
+  border: 1px solid rgba(125,125,125,.2);
+  background: rgba(125,125,125,.03);
+  overflow: hidden;
 }
-#myduWeekTable thead th { text-align: center; font-weight: 700; position: sticky; top: 0; }
+.mydu-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+#myduWeekTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: transparent;
+}
+#myduWeekTable thead th {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  padding: 10px 10px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--mantine-color-dark-7, #171a21);
+  border-bottom: 1px solid rgba(125,125,125,.22);
+  border-right: 1px solid rgba(125,125,125,.12);
+}
+#myduWeekTable thead th:last-child { border-right: none; }
+#myduWeekTable thead th.mydu-today {
+  background: rgba(91,124,250,.18);
+  color: #b7c8ff;
+}
+#myduWeekTable .mydu-today-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: #6b8afd; margin-left: 5px; vertical-align: middle;
+}
 #myduWeekTable tbody th {
-  text-align: left; font-weight: 700; white-space: nowrap; min-width: 86px; font-size: 12px;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  min-width: 68px;
+  width: 68px;
+  padding: 10px 10px 10px 12px;
+  border-bottom: 1px solid rgba(125,125,125,.14);
+  border-right: 1px solid rgba(125,125,125,.16);
+  background: rgba(125,125,125,.04);
+  font-variant-numeric: tabular-nums;
 }
-#myduWeekTable td.mydu-today { background: rgba(90,120,255,.08); }
-#myduWeekTable thead th.mydu-today { background: rgba(90,120,255,.18); }
-#myduWeekTable td.mydu-now {
-  background: rgba(16,185,129,.14) !important;
-  box-shadow: inset 0 0 0 1.5px rgba(16,185,129,.65);
+#myduWeekTable .mydu-time-start { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+#myduWeekTable .mydu-time-end { display: block; font-size: 11px; font-weight: 500; opacity: .55; margin-top: 2px; }
+#myduWeekTable tbody td {
+  padding: 6px;
+  vertical-align: top;
+  font-size: 12.5px;
+  min-width: 146px;
+  border-bottom: 1px solid rgba(125,125,125,.14);
+  border-right: 1px solid rgba(125,125,125,.12);
 }
-#myduWeekTable td.mydu-next {
-  background: rgba(245,158,11,.11) !important;
-  box-shadow: inset 0 0 0 1.5px rgba(245,158,11,.55);
+#myduWeekTable tbody td:last-child { border-right: none; }
+#myduWeekTable tbody tr:last-child th,
+#myduWeekTable tbody tr:last-child td { border-bottom: none; }
+#myduWeekTable td.mydu-today { background: rgba(91,124,250,.045); }
+#myduWeekTable td.mydu-now { background: rgba(16,185,129,.08) !important; }
+#myduWeekTable td.mydu-next { background: rgba(245,158,11,.07) !important; }
+
+#myduWeekTable .mydu-cell-stack {
+  display: flex; flex-direction: column; gap: 6px;
 }
+#myduWeekTable .mydu-lesson {
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: rgba(125,125,125,.08);
+  border: 1px solid rgba(125,125,125,.16);
+  border-left: 3px solid #6b7280;
+  transition: background .14s ease, border-color .14s ease;
+}
+#myduWeekTable .mydu-lesson:hover { background: rgba(125,125,125,.13); }
+#myduWeekTable .mydu-lesson.kind-lecture { border-left-color: #5b7cfa; }
+#myduWeekTable .mydu-lesson.kind-practice { border-left-color: #2dd4bf; }
+#myduWeekTable .mydu-lesson.kind-lab { border-left-color: #a78bfa; }
+
+#myduWeekTable td.mydu-now .mydu-lesson {
+  background: rgba(16,185,129,.13);
+  border-color: rgba(16,185,129,.42);
+  border-left-color: #10b981;
+}
+#myduWeekTable td.mydu-next .mydu-lesson {
+  background: rgba(245,158,11,.11);
+  border-color: rgba(245,158,11,.42);
+  border-left-color: #f59e0b;
+}
+
+#myduWeekTable .mydu-lesson-top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 5px;
+}
+#myduWeekTable .mydu-type-badge {
+  display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .02em;
+  padding: 1px 6px; border-radius: 5px;
+  background: rgba(125,125,125,.18); color: inherit; opacity: .88;
+}
+#myduWeekTable .mydu-lesson.kind-lecture .mydu-type-badge { background: rgba(91,124,250,.18); color: #9db4ff; opacity: 1; }
+#myduWeekTable .mydu-lesson.kind-practice .mydu-type-badge { background: rgba(45,212,191,.15); color: #5eead4; opacity: 1; }
+#myduWeekTable .mydu-lesson.kind-lab .mydu-type-badge { background: rgba(167,139,250,.18); color: #c4b5fd; opacity: 1; }
+
 #myduWeekTable .mydu-slot-badge {
   display: inline-block; font-size: 10px; font-weight: 700;
-  padding: 1px 6px; border-radius: 5px; margin-bottom: 4px;
+  padding: 1px 6px; border-radius: 5px; margin-bottom: 2px; align-self: flex-start;
 }
-#myduWeekTable .mydu-slot-badge.is-now { background: rgba(16,185,129,.22); color: #14c98e; }
-#myduWeekTable .mydu-slot-badge.is-next { background: rgba(245,158,11,.22); color: #f6ad37; }
-#myduWeekTable .mydu-subject { font-weight: 700; }
-#myduWeekTable .mydu-meta { color: var(--mantine-color-dimmed, #888); font-size: 11.5px; }
-#myduWeekTable .mydu-online { display:inline-block; font-size: 10px; padding: 1px 5px; border-radius: 6px; background: rgba(0,170,120,.15); color: #0aa573; margin-left: 4px; }
-#myduWeekTable a.mydu-online-link { color: inherit; text-decoration: underline dotted; }
+#myduWeekTable .mydu-slot-badge.is-now { background: rgba(16,185,129,.22); color: #20d498; }
+#myduWeekTable .mydu-slot-badge.is-next { background: rgba(245,158,11,.22); color: #fbbf24; }
+#myduWeekTable .mydu-subject { font-weight: 650; font-size: 12.5px; line-height: 1.32; margin-bottom: 5px; }
+#myduWeekTable .mydu-meta-row {
+  display: flex; align-items: flex-start; gap: 5px;
+  color: var(--mantine-color-dimmed, #8b93a5); font-size: 11px; line-height: 1.3;
+  margin-top: 2px;
+}
+#myduWeekTable .mydu-meta-ico { flex-shrink: 0; margin-top: 1px; opacity: .75; display: inline-flex; }
+#myduWeekTable .mydu-meta { color: var(--mantine-color-dimmed, #8b93a5); font-size: 11.5px; }
+#myduWeekTable .mydu-online {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 1px 6px; border-radius: 5px;
+  background: rgba(16,185,129,.16); color: #20d498;
+}
+#myduWeekTable a.mydu-online-link {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
+  font-size: 11px; font-weight: 600; color: #8da6ff;
+  text-decoration: none; padding: 2px 7px; border-radius: 5px;
+  background: rgba(91,124,250,.13); border: 1px solid rgba(91,124,250,.28);
+}
+#myduWeekTable a.mydu-online-link:hover { background: rgba(91,124,250,.22); }
+.mydu-legend {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 10px; padding: 0 2px; font-size: 11px;
+  color: var(--mantine-color-dimmed, #8b93a5);
+}
+.mydu-legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.mydu-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.mydu-legend-dot { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
 `;
 
   const CSS_LEARN = `
@@ -1027,6 +1139,22 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     }, 500);
   }
 
+  function classifyLesson(lessonType) {
+    const t = String(lessonType || "").toLowerCase();
+    if (/lect|лекц|дәріс/.test(t)) return { cls: "kind-lecture", label: "Lecture" };
+    if (/lab|лаб/.test(t)) return { cls: "kind-lab", label: "Lab" };
+    if (/pract|практ|семин|semin/.test(t)) return { cls: "kind-practice", label: "Practical" };
+    return { cls: "", label: lessonType ? String(lessonType) : "" };
+  }
+
+  function formatTimeHeader(title) {
+    const parts = String(title || "").split(/\s*[-–—]\s*/);
+    if (parts.length >= 2) {
+      return `<span class="mydu-time-start">${escapeHtml(parts[0])}</span><span class="mydu-time-end">${escapeHtml(parts[1])}</span>`;
+    }
+    return `<span class="mydu-time-start">${escapeHtml(title)}</span>`;
+  }
+
   function renderScheduleFromState(scheduleState) {
     if (!scheduleState) return "";
     const { times, days, weekNum, curWeek } = scheduleState;
@@ -1035,10 +1163,10 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     const isCurrentWeek = !curWeek || !weekNum || Number(weekNum) === Number(curWeek);
     const hl = computeTodayHighlight(times, days, weekNum, curWeek);
 
-    let html = `<table id="myduWeekTable"><thead><tr><th style="text-align:left">Time</th>`;
+    let html = `<div class="mydu-table-card"><div class="mydu-table-scroll"><table id="myduWeekTable"><thead><tr><th style="text-align:left">Time</th>`;
     html += DAY_NAMES.map(d => {
       const isToday = isCurrentWeek && d === todayName;
-      return `<th class="${isToday ? "mydu-today" : ""}">${escapeHtml(d.slice(0, 3))}${isToday ? " •" : ""}</th>`;
+      return `<th class="${isToday ? "mydu-today" : ""}">${escapeHtml(d.slice(0, 3))}${isToday ? '<span class="mydu-today-dot" title="Today"></span>' : ""}</th>`;
     }).join("");
     html += `</tr></thead><tbody>`;
 
@@ -1047,10 +1175,10 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
       const label = settings.showAllLessons || settings.shiftPreset === "all"
         ? "No classes found for this week"
         : `No classes in ${String(Math.floor(range.start / 60)).padStart(2, "0")}:${String(range.start % 60).padStart(2, "0")}–${String(Math.floor(range.end / 60)).padStart(2, "0")}:${String(range.end % 60).padStart(2, "0")}`;
-      html += `<tr><td colspan="${DAY_NAMES.length + 1}" class="mydu-meta">${escapeHtml(label)}</td></tr>`;
+      html += `<tr><td colspan="${DAY_NAMES.length + 1}" class="mydu-meta" style="padding:18px;text-align:center;">${escapeHtml(label)}</td></tr>`;
     } else {
       for (const t of times) {
-        html += `<tr><th>${escapeHtml(t.title)}</th>`;
+        html += `<tr><th>${formatTimeHeader(t.title)}</th>`;
         for (let dayIdx = 0; dayIdx < DAY_NAMES.length; dayIdx++) {
           const dname = DAY_NAMES[dayIdx];
           const isToday = isCurrentWeek && dname === todayName;
@@ -1059,26 +1187,36 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
           const isNextCell = isToday && cell.length > 0 && !isNowCell && hl.nextTitle === t.title;
 
           let cellHtml = "";
-          if (isNowCell) {
-            cellHtml += `<div class="mydu-slot-badge is-now">Now • ${escapeHtml(formatDuration(hl.nowLeftMin))} left</div>`;
-          } else if (isNextCell) {
-            cellHtml += `<div class="mydu-slot-badge is-next">In ${escapeHtml(formatDuration(hl.nextInMin))}</div>`;
-          }
+          if (cell.length > 0) {
+            cellHtml += `<div class="mydu-cell-stack">`;
+            if (isNowCell) {
+              cellHtml += `<div class="mydu-slot-badge is-now">Now • ${escapeHtml(formatDuration(hl.nowLeftMin))} left</div>`;
+            } else if (isNextCell) {
+              cellHtml += `<div class="mydu-slot-badge is-next">In ${escapeHtml(formatDuration(hl.nextInMin))}</div>`;
+            }
 
-          for (const row of cell) {
-            const metaParts = [
-              row.lessonType,
-              [row.classroom, row.building].filter(Boolean).join(" · "),
-              row.teacherName,
-            ].filter(Boolean).map(escapeHtml);
-            const safeLink = row.online ? safeHttpUrl(row.link) : null;
-            cellHtml += `<div class="mydu-subject">${escapeHtml(row.subjectName || "")}${row.online ? '<span class="mydu-online">online</span>' : ""}</div>` +
-              `<div class="mydu-meta">${metaParts.join(" · ")}</div>` +
-              (safeLink ? `<a class="mydu-online-link" target="_blank" rel="noopener noreferrer" href="${escapeHtml(safeLink)}">${escapeHtml(row.platform || "link")}</a>` : "");
+            for (const row of cell) {
+              const kind = classifyLesson(row.lessonType);
+              const locText = [row.classroom, row.building].filter(Boolean).join(" · ");
+              const safeLink = row.online ? safeHttpUrl(row.link) : null;
+              const topBadges = [
+                kind.label ? `<span class="mydu-type-badge">${escapeHtml(kind.label)}</span>` : "",
+                row.online ? `<span class="mydu-online">online</span>` : "",
+              ].filter(Boolean).join("");
+
+              cellHtml += `<div class="mydu-lesson ${kind.cls}">` +
+                (topBadges ? `<div class="mydu-lesson-top">${topBadges}</div>` : "") +
+                `<div class="mydu-subject">${escapeHtml(row.subjectName || "")}</div>` +
+                (locText ? `<div class="mydu-meta-row"><span class="mydu-meta-ico">${ICONS.pin}</span><span>${escapeHtml(locText)}</span></div>` : "") +
+                (row.teacherName ? `<div class="mydu-meta-row"><span class="mydu-meta-ico">${ICONS.user}</span><span>${escapeHtml(row.teacherName)}</span></div>` : "") +
+                (safeLink ? `<a class="mydu-online-link" target="_blank" rel="noopener noreferrer" href="${escapeHtml(safeLink)}"><span>${escapeHtml(row.platform || "Join online")}</span>${ICONS.ext}</a>` : "") +
+                `</div>`;
+            }
+            cellHtml += `</div>`;
           }
 
           const cls = [
-            cell.length && isToday ? "mydu-today" : "",
+            isToday ? "mydu-today" : "",
             isNowCell ? "mydu-now" : "",
             isNextCell ? "mydu-next" : "",
           ].filter(Boolean).join(" ");
@@ -1087,7 +1225,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
         html += `</tr>`;
       }
     }
-    html += `</tbody></table>`;
+    html += `</tbody></table></div></div>`;
     return { html, hl };
   }
 
@@ -1096,8 +1234,8 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
     const wrap = document.getElementById("myduWeekTableWrap");
     if (!wrap || !wrap.isConnected) return;
     const rendered = renderScheduleFromState(lastRenderedSchedule);
-    const tbl = wrap.querySelector("#myduWeekTable");
-    if (tbl) tbl.outerHTML = rendered.html;
+    const card = wrap.querySelector(".mydu-table-card") || wrap.querySelector("#myduWeekTable");
+    if (card) card.outerHTML = rendered.html;
     const chip = wrap.querySelector(".mydu-live-chip");
     if (chip) {
       if (rendered.hl.statusText) {
@@ -1197,11 +1335,20 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
           </div>
         </div>`;
 
+      const legendHtml = `
+        <div class="mydu-legend">
+          <div class="mydu-legend-items">
+            <span class="mydu-legend-item"><span class="mydu-legend-dot" style="background:#5b7cfa"></span>Lecture</span>
+            <span class="mydu-legend-item"><span class="mydu-legend-dot" style="background:#2dd4bf"></span>Practical</span>
+            <span class="mydu-legend-item"><span class="mydu-legend-dot" style="background:#a78bfa"></span>Lab</span>
+          </div>
+          <span>My DU Web Unlock</span>
+        </div>`;
+
       if (!wrap) {
         wrap = document.createElement("div");
         wrap.id = "myduWeekTableWrap";
-        wrap.innerHTML = toolbarHtml + rendered.html +
-          `<div class="mydu-meta" style="margin-top:8px;font-size:11px;color:var(--mantine-color-dimmed,#888)">built by extension</div>`;
+        wrap.innerHTML = toolbarHtml + rendered.html + legendHtml;
         bindToolbarEvents(wrap);
 
         for (let i = 0; i < 25; i++) {
@@ -1219,8 +1366,8 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
       } else {
         const tb = wrap.querySelector(".mydu-toolbar");
         if (tb) tb.outerHTML = toolbarHtml;
-        const t = wrap.querySelector("#myduWeekTable");
-        if (t) t.outerHTML = rendered.html;
+        const card = wrap.querySelector(".mydu-table-card") || wrap.querySelector("#myduWeekTable");
+        if (card) card.outerHTML = rendered.html;
         bindToolbarEvents(wrap);
         hideNativeScheduleCards(true);
       }
