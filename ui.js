@@ -226,24 +226,58 @@
   font-family: Inter, Roboto, system-ui, -apple-system, sans-serif;
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+  will-change: transform, opacity;
 }
-html.mydu-collapsed #myduSidebar,
+html.mydu-anim #myduSidebar {
+  transition: transform .26s cubic-bezier(.22, 1, .36, 1), opacity .2s ease, visibility 0s linear 0s;
+}
+html.mydu-collapsed #myduSidebar {
+  transform: translateX(-100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+html.mydu-anim.mydu-collapsed #myduSidebar {
+  transition: transform .22s cubic-bezier(.4, 0, .2, 1), opacity .16s ease, visibility 0s linear .22s;
+}
 html.mydu-no-sidebar #myduSidebar { display: none !important; }
 
 #myduSidebarTogglePill {
   position: fixed; left: 12px; top: 12px; z-index: 9501;
-  display: none; align-items: center; gap: 7px;
+  display: inline-flex; align-items: center; gap: 7px;
   background: rgba(19,22,28,.94); color: #eef0f4;
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
   padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
   font-family: Inter, Roboto, system-ui, sans-serif;
   box-shadow: 0 6px 18px rgba(0,0,0,.35);
-  transition: background .15s ease, border-color .15s ease;
+  opacity: 0;
+  transform: translateX(-10px) scale(.94);
+  visibility: hidden;
+  pointer-events: none;
+}
+html.mydu-anim #myduSidebarTogglePill {
+  transition: opacity .16s ease, transform .2s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .2s, background .15s ease, border-color .15s ease;
 }
 #myduSidebarTogglePill:hover { background: #1c2029; border-color: rgba(255,255,255,.22); }
-html.mydu-collapsed #myduSidebarTogglePill { display: inline-flex; }
+html.mydu-collapsed #myduSidebarTogglePill {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  visibility: visible;
+  pointer-events: auto;
+}
+html.mydu-anim.mydu-collapsed #myduSidebarTogglePill {
+  transition: opacity .2s ease .1s, transform .24s cubic-bezier(.22, 1, .36, 1) .1s, visibility 0s linear .1s, background .15s ease, border-color .15s ease;
+}
 html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html.mydu-anim #myduSidebar,
+  html.mydu-anim #myduSidebarTogglePill,
+  html.mydu-anim > body > #app > [class*="AppShell-root"] { transition: none !important; }
+}
 
 #myduSidebar .mydu-head-row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -389,6 +423,9 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
 #myduSidebar .mydu-logout-btn:hover { background: rgba(248,113,113,.18); border-color: rgba(248,113,113,.38); color: #fecaca; }
 
 @media (min-width: 1024px) {
+  html.mydu-anim > body > #app > [class*="AppShell-root"] {
+    transition: padding-left .26s cubic-bezier(.22, 1, .36, 1) !important;
+  }
   html.mydu-on:not(.mydu-collapsed):not(.mydu-no-sidebar) > body > #app > [class*="AppShell-root"] { padding-left: 236px !important; }
   html.mydu-on.mydu-collapsed > body > #app > [class*="AppShell-root"],
   html.mydu-on.mydu-no-sidebar > body > #app > [class*="AppShell-root"] { padding-left: 0 !important; }
@@ -620,10 +657,11 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
 .mydu-week-collapsed-note:hover { opacity: 1; }
 `;
 
-  function applyLayoutClasses() {
+  function applyLayoutClasses(animate) {
     if (!HOST_MYDU) return;
     const root = document.documentElement;
     if (!root) return;
+    if (animate) root.classList.add("mydu-anim");
     root.classList.add("mydu-on");
     root.classList.toggle("mydu-no-sidebar", !settings.showSidebar);
     root.classList.toggle("mydu-collapsed", Boolean(settings.sidebarCollapsed));
@@ -689,7 +727,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
       pill.innerHTML = `${ICONS.expand}<span>My DU</span>`;
       pill.addEventListener("click", () => {
         saveSettingPatch({ sidebarCollapsed: false });
-        applyLayoutClasses();
+        applyLayoutClasses(true);
       });
       document.body.appendChild(pill);
     }
@@ -744,7 +782,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
 
     sb.querySelector(".mydu-collapse-btn").addEventListener("click", () => {
       saveSettingPatch({ sidebarCollapsed: true });
-      applyLayoutClasses();
+      applyLayoutClasses(true);
     });
 
     sb.querySelector(".mydu-logout-btn").addEventListener("click", () => {
@@ -803,7 +841,7 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
       ev.preventDefault();
       if (settings.sidebarCollapsed) {
         saveSettingPatch({ sidebarCollapsed: false });
-        applyLayoutClasses();
+        applyLayoutClasses(true);
       }
       const input = document.querySelector("#myduSidebar .mydu-search");
       if (input) {
@@ -1692,6 +1730,9 @@ html.mydu-no-sidebar #myduSidebarTogglePill { display: none !important; }
   loadSettingsFromStorage();
 
   if (HOST_MYDU) {
+    setTimeout(() => {
+      if (document.documentElement) document.documentElement.classList.add("mydu-anim");
+    }, 80);
     window.addEventListener("mydu:native-schedule-meta", (ev) => {
       const meta = ev && ev.detail;
       if (!meta || !location.pathname.startsWith("/schedule")) return;
